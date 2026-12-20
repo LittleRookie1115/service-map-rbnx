@@ -145,7 +145,7 @@ case "$ALGO" in
         AUTOTRIM_LIB="${MAPPING_AUTOTRIM_LIB:-$ENGINE_DIR/libmapping_autotrim.so}"
         if [ "${MAPPING_AUTOTRIM:-true}" = "true" ] && [ -f "$AUTOTRIM_LIB" ]; then
             export LD_PRELOAD="$AUTOTRIM_LIB${LD_PRELOAD:+:$LD_PRELOAD}"
-            export AUTOTRIM_ONLY=rtabmap
+            export AUTOTRIM_ONLY=component_conta
             export AUTOTRIM_INTERVAL_S="${MAPPING_AUTOTRIM_INTERVAL_S:-30}"
             echo "[start_engine] autotrim: $AUTOTRIM_LIB every ${AUTOTRIM_INTERVAL_S}s"
         fi

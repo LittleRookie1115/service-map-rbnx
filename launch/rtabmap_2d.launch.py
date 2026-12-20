@@ -528,6 +528,12 @@ def _shutdown_on_exit(node, reason: str) -> RegisterEventHandler:
     )
 
 
+def _on_component_load_exit(event, context):
+    if event.returncode != 0:
+        return [EmitEvent(event=Shutdown(reason="RTAB-Map component failed to load"))]
+    return []
+
+
 def _derive_camera_info(rgb_topic: str) -> str:
     """When the deploy doesn't tell us a camera_info topic explicitly,
     derive it by ROS convention: replace the leaf with `camera_info`.
