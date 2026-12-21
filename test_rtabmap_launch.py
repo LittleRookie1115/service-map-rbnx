@@ -60,11 +60,23 @@ class RtabmapLaunchTest(unittest.TestCase):
             ))
             for index, argument in enumerate(command) if argument == "-p"
         }
-        return container, command, params
+        return actions, container, command, params
 
     def test_engine_uses_single_threaded_component_with_sensor_remappings(self):
-        container, command, params = self.configure()
+        actions, container, command, params = self.configure()
         self.assertEqual(container.node_executable, "component_container")
+        starts = sum(
+            isinstance(action, self.module.RegisterEventHandler)
+            and isinstance(action.event_handler, self.module.OnProcessStart)
+            for action in actions
+        )
+        exits = sum(
+            isinstance(action, self.module.RegisterEventHandler)
+            and isinstance(action.event_handler, self.module.OnProcessExit)
+            for action in actions
+        )
+        self.assertEqual(starts, 1)
+        self.assertGreaterEqual(exits, 2)
         self.assertIn("rtabmap_slam::CoreWrapper", command)
         self.assertEqual(command[:3], ["timeout", "--kill-after=5s", "120s"])
         self.assertEqual(command[command.index("--node-name") + 1], "rtabmap")
@@ -75,7 +87,7 @@ class RtabmapLaunchTest(unittest.TestCase):
     def test_named_mapping_preserves_database_unless_reset_requested(self):
         for reset, expected in (("false", False), ("true", True)):
             with self.subTest(reset=reset):
-                _, _, params = self.configure(
+                _, _, _, params = self.configure(
                     database_path="/tmp/mapping-test.db", reset_map=reset
                 )
                 self.assertEqual(params["database_path"], "/tmp/mapping-test.db")
@@ -83,7 +95,7 @@ class RtabmapLaunchTest(unittest.TestCase):
                 self.assertEqual(params["Mem/IncrementalMemory"], "true")
 
     def test_localization_preserves_database_even_with_reset_requested(self):
-        _, _, params = self.configure(
+        _, _, _, params = self.configure(
             database_path="/tmp/mapping-test.db", map_mode="localization", reset_map="true"
         )
         self.assertFalse(params["delete_db_on_start"])
@@ -97,7 +109,7 @@ class RtabmapLaunchTest(unittest.TestCase):
                 "delete_db_on_start": False, "qos_scan": 2, "Grid/RayTracing": True,
                 "wait_for_transform": 1e-6,
             }))
-            _, _, params = self.configure(
+            _, _, _, params = self.configure(
                 database_path="/tmp/mapping-test.db", rtabmap_overrides_file=str(source)
             )
         self.assertIs(params["delete_db_on_start"], False)
@@ -112,7 +124,7 @@ class RtabmapLaunchTest(unittest.TestCase):
             source.write_text(json.dumps({"delete_db_on_start": False}))
             for extra in ({}, {"database_path": "/tmp/mapping-test.db", "reset_map": "true"}):
                 with self.subTest(extra=extra):
-                    _, _, params = self.configure(
+                    _, _, _, params = self.configure(
                         rtabmap_overrides_file=str(source), **extra
                     )
                     self.assertTrue(params["delete_db_on_start"])

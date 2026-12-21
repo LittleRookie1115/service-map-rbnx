@@ -377,7 +377,12 @@ def _make_nodes(context, *args, **kwargs):
             ],
         ))
 
-    nodes.extend([rtabmap_node, rtabmap_exit_guard])
+    nodes.extend([
+        component_load_guard,
+        component_load_start,
+        rtabmap_exit_guard,
+        rtabmap_node,
+    ])
 
     # When the deploy didn't supply external odom, run RTAB-Map's own
     # odometry from the strongest available sensor path. Prefer LiDAR ICP
