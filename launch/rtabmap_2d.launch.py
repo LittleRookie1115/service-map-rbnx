@@ -323,12 +323,7 @@ def _make_nodes(context, *args, **kwargs):
     # terminate the launch immediately instead of leaving rtabmap_viz and the
     # pose adapter alive. Otherwise the package process keeps running and Soma
     # continues to report Mapping ACTIVE even though /map has no publisher.
-    rtabmap_exit_guard = RegisterEventHandler(
-        OnProcessExit(
-            target_action=rtabmap_node,
-            on_exit=[EmitEvent(event=Shutdown(reason="RTAB-Map engine exited"))],
-        )
-    )
+    rtabmap_exit_guard = _shutdown_on_exit(rtabmap_node, "RTAB-Map engine exited")
 
     nodes = []
 
